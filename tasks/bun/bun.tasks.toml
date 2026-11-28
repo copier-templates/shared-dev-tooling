@@ -62,6 +62,72 @@ wait_for = [
 ]
 run = "bun test"
 
+["bun:audit:fix"]
+description = "Autofix vulnerable dependencies (Bun 1.4+; mutates package.json and bun.lock; skips when package.json is absent)"
+tags = [
+  "fix",
+]
+quiet = true
+skip_if = "! test -f package.json"
+run = "bun audit fix"
+
+["bun:dedupe"]
+description = "Dedupe duplicated dependencies in the lockfile (Bun 1.4+; skips when package.json is absent)"
+tags = [
+  "deps",
+]
+quiet = true
+skip_if = "! test -f package.json"
+run = "bun dedupe"
+
+["bun:prune"]
+description = "Prune dev-only packages from node_modules for production images (run after bun:install; skips when package.json is absent)"
+tags = [
+  "build",
+]
+quiet = true
+skip_if = "! test -f package.json"
+wait_for = [
+  "bun:install",
+]
+run = "bun prune --production"
+
+["bun:build"]
+description = "Bundle with Bun (replaces tsup; accepts trailing bundler arguments; skips when package.json is absent)"
+tags = [
+  "build",
+]
+quiet = true
+raw_args = true
+skip_if = "! test -f package.json"
+sources = [
+  "package.json",
+  "bun.lock",
+  "**/*.{js,jsx,ts,tsx,mjs,cjs}",
+]
+wait_for = [
+  "bun:install",
+]
+run = "bun build"
+
+["bun:compile"]
+description = "Compile to a standalone executable (replaces pkg; accepts trailing bundler arguments; skips when package.json is absent)"
+tags = [
+  "build",
+]
+quiet = true
+raw_args = true
+skip_if = "! test -f package.json"
+sources = [
+  "package.json",
+  "bun.lock",
+  "**/*.{js,jsx,ts,tsx,mjs,cjs}",
+]
+wait_for = [
+  "bun:install",
+]
+run = "bun build --compile"
+
 ["bun:clean"]
 description = "Clean dependency, build, and coverage artifacts"
 tags = [
