@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Check internal links in the built Starlight site.
-# Usage: scripts/docs-check-links.sh [dist-dir]
 #
-# Verifies relative and site-absolute href/src URLs in dist/**/*.html resolve
-# to built files (directory routes expect index.html). Skips external URLs
-# (http, mailto, data, ...). Site-absolute paths are resolved against DIST
-# after stripping the astro base (e.g. /shared-dev-tooling/), so nav,
-# sidebar, and bundled _astro assets are checked too.
+# Usage: scripts/docs-check-links.sh [DIST_DIR]
+#
+# Runs from the repository root and reads the Astro base from astro.config.mjs.
+# Verifies relative and site-absolute href/src/srcset URLs in DIST_DIR/**/*.html
+# resolve to built files (directory routes expect index.html). Skips external
+# URLs (http, mailto, data, ...). Exits 0 when every local URL resolves, 1 on
+# invalid arguments, a missing DIST_DIR, or broken links.
 set -euo pipefail
 
 if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 1))); then
@@ -14,12 +15,41 @@ if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 1))); 
   exit 1
 fi
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/docs-check-links.sh [DIST_DIR]
+
+Check internal links (href, src, srcset) in the built site under DIST_DIR
+(default: dist). Runs from the repository root and reads the Astro base from
+astro.config.mjs. Exits 0 when every local URL resolves and 1 on invalid
+arguments, a missing DIST_DIR, or broken links.
+EOF
+}
+
 die() {
   echo "error: $*" >&2
   exit 1
 }
 
-DIST="${1:-dist}"
+if (($# > 1)); then
+  die "expected at most one dist directory (got $#)"
+fi
+DIST="dist"
+if (($# == 1)); then
+  case "$1" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  -*)
+    die "unknown option: $1"
+    ;;
+  *)
+    DIST="$1"
+    ;;
+  esac
+fi
+[[ -n "${DIST}" ]] || die "invalid dist directory: <empty>"
 [[ -d "${DIST}" ]] || die "missing ${DIST}/ directory (run \"mise run docs:build\" first)"
 
 # Site base from astro.config.mjs (e.g. /shared-dev-tooling/) so absolute

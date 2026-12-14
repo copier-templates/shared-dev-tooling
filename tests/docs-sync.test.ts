@@ -104,6 +104,41 @@ describe("scripts/docs-sync.sh", () => {
     });
   });
 
+  it("accepts a custom output directory", async () => {
+    await withTempDir(async (dir) => {
+      makeDocsRepo(dir);
+      const result = run("bash", [script, "generated"], dir);
+      expect(result.stderr).toBe("");
+      expect(result.exitCode).toBe(0);
+      expect(await Bun.file(join(dir, "generated/index.md")).exists()).toBe(true);
+      expect(await Bun.file(join(dir, "src/content/docs/index.md")).exists()).toBe(
+        false,
+      );
+    });
+  });
+
+  it("prints help and rejects invalid arguments", async () => {
+    await withTempDir(async (dir) => {
+      const help = run("bash", [script, "--help"], dir);
+      expect(help.exitCode).toBe(0);
+      expect(help.stdout).toContain(
+        "Usage: scripts/docs-sync.sh [OUT_DIR]",
+      );
+
+      const unknown = run("bash", [script, "--nope"], dir);
+      expect(unknown.exitCode).toBe(1);
+      expect(unknown.stderr).toContain("unknown option: --nope");
+
+      const extra = run("bash", [script, "a", "b"], dir);
+      expect(extra.exitCode).toBe(1);
+      expect(extra.stderr).toContain("expected at most one output directory");
+
+      const unsafe = run("bash", [script, "."], dir);
+      expect(unsafe.exitCode).toBe(1);
+      expect(unsafe.stderr).toContain("invalid output directory: .");
+    });
+  });
+
   it("fails clearly when a required source is missing", async () => {
     await withTempDir(async (dir) => {
       writeFiles(dir, {

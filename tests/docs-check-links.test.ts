@@ -22,7 +22,7 @@ describe("scripts/docs-check-links.sh", () => {
     await withTempDir(async (dir) => {
       makeSite(dir);
       writeFiles(dir, {
-        "dist/index.html": `
+        "site/index.html": `
           <a href="./guide/">Guide</a>
           <a href="/shared-dev-tooling/assets/app.css">CSS</a>
           <a href="/shared-dev-tooling/">Home</a>
@@ -33,17 +33,17 @@ describe("scripts/docs-check-links.sh", () => {
                srcset="/shared-dev-tooling/assets/logo.svg 1x, /shared-dev-tooling/assets/logo@2x.svg 2x">
           <a href="./page">Page</a>
         `,
-        "dist/guide/index.html": `<a href="../">Home</a><a href="./">Self</a>`,
-        "dist/assets/app.css": "",
-        "dist/assets/logo.svg": "",
-        "dist/assets/logo@2x.svg": "",
-        "dist/page.html": "",
+        "site/guide/index.html": `<a href="../">Home</a><a href="./">Self</a>`,
+        "site/assets/app.css": "",
+        "site/assets/logo.svg": "",
+        "site/assets/logo@2x.svg": "",
+        "site/page.html": "",
       });
 
-      const result = run("bash", [script, "dist"], dir);
+      const result = run("bash", [script, "site"], dir);
       expect(result.stderr).toBe("");
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain(`all internal links resolve in dist/`);
+      expect(result.stdout).toContain(`all internal links resolve in site/`);
     });
   });
 
@@ -86,6 +86,30 @@ describe("scripts/docs-check-links.sh", () => {
       const result = run("bash", [script, "dist"], dir);
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain("missing dist/ directory");
+    });
+  });
+
+  it("prints help and rejects invalid arguments", async () => {
+    await withTempDir(async (dir) => {
+      makeSite(dir);
+
+      const help = run("bash", [script, "--help"], dir);
+      expect(help.exitCode).toBe(0);
+      expect(help.stdout).toContain(
+        "Usage: scripts/docs-check-links.sh [DIST_DIR]",
+      );
+
+      const unknown = run("bash", [script, "--nope"], dir);
+      expect(unknown.exitCode).toBe(1);
+      expect(unknown.stderr).toContain("unknown option: --nope");
+
+      const extra = run("bash", [script, "a", "b"], dir);
+      expect(extra.exitCode).toBe(1);
+      expect(extra.stderr).toContain("expected at most one dist directory");
+
+      const empty = run("bash", [script, ""], dir);
+      expect(empty.exitCode).toBe(1);
+      expect(empty.stderr).toContain("invalid dist directory: <empty>");
     });
   });
 });

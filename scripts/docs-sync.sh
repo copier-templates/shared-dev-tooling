@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+# Sync Markdown sources into generated Starlight content.
+#
+# Usage: scripts/docs-sync.sh [OUT_DIR]
+#
+# Runs from the repository root and reads README.md, AGENTS.md, GLOSSARY.md,
+# CHANGELOG.md, docs/404.md, and docs/guidelines/*.md. Writes to OUT_DIR
+# (default: src/content/docs). Both input and output paths are relative to the
+# current directory. Exits 0 on success, 1 on invalid arguments or missing
+# inputs.
 set -euo pipefail
 
 if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 1))); then
@@ -6,16 +15,51 @@ if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 1))); 
   exit 1
 fi
 
+usage() {
+  cat <<'EOF'
+Usage: scripts/docs-sync.sh [OUT_DIR]
+
+Generate Starlight pages from README.md, AGENTS.md, GLOSSARY.md, CHANGELOG.md,
+docs/404.md, and docs/guidelines/*.md. Runs from the repository root and writes
+to OUT_DIR (default: src/content/docs). Exits 0 on success and 1 on invalid
+arguments or missing inputs.
+EOF
+}
+
 die() {
   echo "error: $*" >&2
-  echo 'run "mise run docs:sync" to rebuild the generated content' >&2
+  echo 'run "scripts/docs-sync.sh --help" for usage' >&2
   exit 1
 }
 
 REPO_URL="https://github.com/copier-templates/shared-dev-tooling"
 REF="main"
-OUT="src/content/docs"
 SRC_DOCS="docs"
+DEFAULT_OUT="src/content/docs"
+
+if (($# > 1)); then
+  die "expected at most one output directory (got $#)"
+fi
+OUT="${DEFAULT_OUT}"
+if (($# == 1)); then
+  case "$1" in
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  -*)
+    die "unknown option: $1"
+    ;;
+  *)
+    OUT="$1"
+    ;;
+  esac
+fi
+case "${OUT}" in
+"" | "/" | "." | "..")
+  die "invalid output directory: ${OUT:-<empty>}"
+  ;;
+esac
 
 [[ -d "${SRC_DOCS}" ]] || die "missing ${SRC_DOCS}/ directory"
 [[ -f "README.md" ]] || die "missing README.md"
