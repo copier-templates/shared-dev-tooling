@@ -1,3 +1,23 @@
+## [1.0.1] - 2026-12-14
+
+### 📚 Documentation
+
+- Tighten prose and drop bold lead-ins ([1cf0352](https://github.com/copier-templates/shared-dev-tooling/commit/1cf03525c53624ea9886fc57fc48b4b1ad935b70))
+
+### 🚀 Features
+
+- *(bun)* Add bun:build, bun:compile, bun:audit:fix, bun:dedupe, bun:prune, document builtin replacements ([699e145](https://github.com/copier-templates/shared-dev-tooling/commit/699e145917463ecdad859e0f2d02765a41c844f5))
+
+### 🚜 Refactor
+
+- *(prek)* Align hook filters with task sources ([95179ea](https://github.com/copier-templates/shared-dev-tooling/commit/95179ea7c15eab08c75c4d61360eeb63eef59344))
+- *(docs)* Give docs scripts explicit CLI interfaces ([a5b2ca7](https://github.com/copier-templates/shared-dev-tooling/commit/a5b2ca7e5c83e88362e99c2d0489d00f43ebb9cb))
+
+### 🧪 Testing
+
+- Replace smoke test with interface tests ([791757e](https://github.com/copier-templates/shared-dev-tooling/commit/791757e158eed4ac22b107d282c689028ee35a17))
+
+**Full Changelog**: https://github.com/copier-templates/shared-dev-tooling/compare/1.0.0...1.0.1
 ## [1.0.0] - 2026-11-27
 
 ### ⚙️ Miscellaneous Tasks
