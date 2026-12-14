@@ -19,6 +19,13 @@ tags = [
   "lint",
 ]
 quiet = true
+sources = [
+  "mise.toml",
+  "mise.*.toml",
+  "mise.lock",
+  "mise.*.lock",
+  "tasks/**/*.tasks.toml",
+]
 usage = 'flag "-v --verbose" help="Show full lock output"'
 run = """
 if [ "${usage_verbose:-false}" = "true" ]; then

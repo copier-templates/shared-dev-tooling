@@ -57,6 +57,13 @@ tags = [
   "docs",
 ]
 skip_if = "! test -f scripts/docs-check-links.sh"
+sources = [
+  "**/*.md",
+  "scripts/docs-sync.sh",
+  "scripts/docs-check-links.sh",
+  "astro.config.mjs",
+  "tasks/docs/**",
+]
 depends = [
   "docs:build",
 ]

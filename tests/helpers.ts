@@ -35,3 +35,21 @@ export function run(command, args, cwd = repoRoot) {
     stderr: result.stderr.toString(),
   };
 }
+
+export async function loadMiseTasks() {
+  const tasks = new Map();
+  const glob = new Bun.Glob("tasks/**/*.tasks.toml");
+  for (const file of glob.scanSync({ cwd: repoRoot })) {
+    const parsed = Bun.TOML.parse(await Bun.file(join(repoRoot, file)).text());
+    for (const [name, task] of Object.entries(parsed)) {
+      if (name === "tasks") {
+        for (const [nestedName, nestedTask] of Object.entries(task)) {
+          tasks.set(nestedName, nestedTask);
+        }
+      } else if (task && typeof task === "object") {
+        tasks.set(name, task);
+      }
+    }
+  }
+  return tasks;
+}

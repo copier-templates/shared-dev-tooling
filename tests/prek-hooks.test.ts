@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { describe, expect, it } from "bun:test";
 import { join } from "node:path";
-import { repoRoot } from "./helpers.ts";
+import { loadMiseTasks, repoRoot } from "./helpers.ts";
 
 const manifest = Bun.YAML.parse(
   await Bun.file(join(repoRoot, ".pre-commit-hooks.yaml")).text(),
@@ -20,26 +20,6 @@ function filterFields(hook) {
   };
 }
 
-async function loadTasks() {
-  const tasks = new Map();
-  const glob = new Bun.Glob("tasks/**/*.tasks.toml");
-  for (const file of glob.scanSync({ cwd: repoRoot })) {
-    const parsed = Bun.TOML.parse(
-      await Bun.file(join(repoRoot, file)).text(),
-    );
-    for (const [name, task] of Object.entries(parsed)) {
-      if (name === "tasks") {
-        for (const [nestedName, nestedTask] of Object.entries(task)) {
-          tasks.set(nestedName, nestedTask);
-        }
-      } else if (task && typeof task === "object") {
-        tasks.set(name, task);
-      }
-    }
-  }
-  return tasks;
-}
-
 describe("prek hook manifest", () => {
   it("has a local mirror entry for every published hook", () => {
     const manifestIds = manifest.map((hook) => hook.id);
@@ -56,7 +36,7 @@ describe("prek hook manifest", () => {
   });
 
   it("points every hook at a defined mise task", async () => {
-    const tasks = await loadTasks();
+    const tasks = await loadMiseTasks();
     for (const hook of manifest) {
       const match = /^mise run (\S+)$/.exec(hook.entry);
       expect(match).not.toBeNull();

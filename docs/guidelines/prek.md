@@ -10,6 +10,7 @@ Rules for the published hook manifest `.pre-commit-hooks.yaml` and this repo's o
 - Hook `id` equals its task name with `:` replaced by `-` (`taplo:lint` → `taplo-lint`).
 - Every hook has a `description` naming the task it runs.
 - Whole-repo checks set `pass_filenames: false`; file-based hooks narrow input with `types` or `files`.
+- Hook file filters (`types`/`files`/`exclude`) must select the same target files as the wrapped task's `sources`; task `sources` may add config inputs such as `.editorconfig`. `tests/prek-scope.test.ts` enforces this on representative paths.
 - Hooks using prek-only fields (`shell`, `env`, glob `files`) set `minimum_prek_version`.
 
 ## This repo's `prek.toml`

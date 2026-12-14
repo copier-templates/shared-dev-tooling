@@ -12,8 +12,8 @@ skip_if = "test -z \"$(git ls-files -- '*.toml')\""
 sources = [
   "**/*.toml",
   "!tasks/**/*.tasks.toml",
-  "!mise.toml",
-  "!mise.*.toml",
+  "!**/mise.toml",
+  "!**/mise.*.toml",
   "taplo.toml",
   ".taplo.toml",
 ]
@@ -29,8 +29,8 @@ skip_if = "test -z \"$(git ls-files -- '*.toml')\""
 sources = [
   "**/*.toml",
   "!tasks/**/*.tasks.toml",
-  "!mise.toml",
-  "!mise.*.toml",
+  "!**/mise.toml",
+  "!**/mise.*.toml",
   "taplo.toml",
   ".taplo.toml",
 ]
@@ -46,8 +46,8 @@ skip_if = "test -z \"$(git ls-files -- '*.toml')\""
 sources = [
   "**/*.toml",
   "!tasks/**/*.tasks.toml",
-  "!mise.toml",
-  "!mise.*.toml",
+  "!**/mise.toml",
+  "!**/mise.*.toml",
   "taplo.toml",
   ".taplo.toml",
 ]
